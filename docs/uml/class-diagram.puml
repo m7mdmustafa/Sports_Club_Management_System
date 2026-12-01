@@ -1,0 +1,182 @@
+@startuml class-diagram
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 55
+skinparam ranksep 60
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+hide empty members
+
+title Sports Club Management System - Domain Class Diagram
+
+package "model" {
+
+  interface Reportable <<interface>> {
+    + getDisplayName() : String
+    + reportLine() : String
+  }
+
+  interface Payable <<interface>> {
+    + getTotalDue() : double
+    + getBalance() : double
+    + isFullyPaid() : boolean
+    + recordPayment(amount : double) : void
+  }
+
+  abstract class Person {
+    - id : String
+    - fullName : String
+    - email : String
+    - phone : String
+    + getId() : String
+    + getFullName() : String
+    + getRole() : String {abstract}
+    + reportLine() : String
+  }
+
+  class Member {
+    - joinDate : LocalDate
+    - status : MemberStatus
+    - notes : String
+    + getRole() : String
+    + isActive() : boolean
+  }
+
+  class Coach {
+    - specialization : String
+    - monthlySalary : double
+    - hireDate : LocalDate
+    + getRole() : String
+  }
+
+  abstract class SportsActivity {
+    - activityId : String
+    - name : String
+    - baseMonthlyFee : double
+    - capacity : int
+    - room : String
+    - coach : Coach
+    + getCategory() : String {abstract}
+    + calculateMonthlyFee() : double {abstract}
+    + describe() : String {abstract}
+    + compareTo(other : SportsActivity) : int
+    + {static} byFee() : Comparator
+    + {static} byCapacity() : Comparator
+    + {static} byCoachName() : Comparator
+  }
+
+  class TeamSport {
+    - teamSize : int
+    - league : String
+    + calculateMonthlyFee() : double
+    + getCategory() : String
+  }
+
+  class IndividualSport {
+    - sessionMinutes : int
+    - level : String
+    + calculateMonthlyFee() : double
+    + getCategory() : String
+  }
+
+  class FitnessClass {
+    - sessionsPerWeek : int
+    - intensity : String
+    + calculateMonthlyFee() : double
+    + getCategory() : String
+  }
+
+  class Schedule {
+    - scheduleId : String
+    - day : DayOfWeek
+    - startTime : LocalTime
+    - endTime : LocalTime
+    - room : String
+    + getDurationHours() : double
+    + conflictsWith(other : Schedule) : boolean
+  }
+
+  class Enrollment {
+    - enrollmentId : String
+    - startDate : LocalDate
+    - status : EnrollmentStatus
+    - amountDue : double
+    - amountPaid : double
+    + getBalance() : double
+    + recordPayment(amount : double) : void
+    + cancel() : void
+  }
+
+  class Payment {
+    - paymentId : String
+    - memberId : String
+    - memberName : String
+    - reference : String
+    - amount : double
+    - paymentDate : LocalDate
+    - method : PaymentMethod
+    - note : String
+  }
+
+  class User {
+    - username : String
+    - passwordHash : String
+    - displayName : String
+    - role : Role
+    + isAdmin() : boolean
+  }
+
+  enum MemberStatus {
+    ACTIVE
+    INACTIVE
+    SUSPENDED
+  }
+
+  enum EnrollmentStatus {
+    ACTIVE
+    CANCELLED
+    COMPLETED
+  }
+
+  enum PaymentMethod {
+    CASH
+    CARD
+    BANK_TRANSFER
+  }
+
+  enum Role {
+    ADMIN
+    STAFF
+  }
+}
+
+Person ..|> Reportable
+SportsActivity ..|> Reportable
+Enrollment ..|> Reportable
+Payment ..|> Reportable
+Schedule ..|> Reportable
+Enrollment ..|> Payable
+Person <|-- Member
+Person <|-- Coach
+SportsActivity <|-- TeamSport
+SportsActivity <|-- IndividualSport
+SportsActivity <|-- FitnessClass
+SportsActivity "0..1" --> "1" Coach : led by
+Schedule "1" --> "1" SportsActivity : slot for
+Enrollment "*" --> "1" Member : subscribed by
+Enrollment "*" --> "1" SportsActivity : subscribes to
+Payment "*" --> "1" Member : paid by
+Member --> MemberStatus
+Enrollment --> EnrollmentStatus
+Payment --> PaymentMethod
+User --> Role
+
+note right of SportsActivity
+  <<bold object>> of the project statement:
+  the collection is always ordered with the
+  generic sort method (Collections.sort)
+  thanks to Comparable.
+end note
+
+@enduml

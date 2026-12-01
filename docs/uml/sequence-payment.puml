@@ -1,0 +1,45 @@
+@startuml sequence-payment
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam sequenceMessageAlign left
+
+title Sequence - Collecting a subscription payment
+
+actor "Reception Staff" as Staff
+participant "PaymentsView" as View
+participant "ClubManager" as Manager
+participant "Enrollment" as Enrollment
+participant "Payment" as Payment
+participant "PersistenceService" as Store
+database "data/club.dat" as File
+
+Staff -> View : select subscription, enter amount
+View -> View : Validators.parseAmount(amount)
+alt amount is not a number
+    View --> Staff : ValidationException alert
+end
+
+View -> Manager : recordPayment(enrollmentId, amount, method, note)
+Manager -> Manager : findEnrollment(enrollmentId)
+alt subscription not found
+    Manager --> View : EntityNotFoundException
+end
+
+Manager -> Enrollment : recordPayment(amount)
+alt amount <= 0 or amount > balance
+    Enrollment --> Manager : PaymentException
+    Manager --> View : PaymentException
+    View --> Staff : error alert, dialog stays open
+end
+
+Enrollment -> Enrollment : amountPaid += amount
+
+Manager -> Payment : new Payment(receipt)
+Manager -> Manager : payments.add(receipt)
+Manager --> View : Payment
+
+View -> Store : save(club)
+Store -> File : serialize ClubManager
+View --> Staff : table refreshed, balance updated
+
+@enduml

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sports Club Management System - Project Report</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 10.5pt; line-height: 1.55; color: #1e293b;
+    margin: 0 auto; max-width: 190mm; padding: 0 0 20mm;
+    background: #fff;
+  }
+  h1 { font-size: 22pt; margin: 0 0 6px; color: #0f172a; }
+  h2 {
+    font-size: 14pt; color: #1d4ed8; margin: 26px 0 8px;
+    border-bottom: 1.5px solid #dbeafe; padding-bottom: 4px;
+    page-break-after: avoid;
+  }
+  h3 { font-size: 11.5pt; color: #0f172a; margin: 16px 0 6px; page-break-after: avoid; }
+  p, li { orphans: 2; widows: 2; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 9pt; }
+  th, td { border: 1px solid #dbe2ea; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #eef2f9; font-weight: 600; color: #334155; }
+  tr:nth-child(even) td { background: #fafbfe; }
+  code, pre { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; }
+  pre {
+    background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 6px;
+    overflow-x: auto; white-space: pre-wrap; page-break-inside: avoid; margin: 8px 0 12px;
+  }
+  code { background: #eef2f9; padding: 1px 4px; border-radius: 3px; color: #1e3a8a; }
+  pre code { background: none; color: inherit; padding: 0; }
+  .cover {
+    text-align: center; padding: 55mm 0 0; page-break-after: always; min-height: 240mm;
+  }
+  .cover .kicker { letter-spacing: 3px; font-size: 9pt; color: #64748b; text-transform: uppercase; }
+  .cover h1 { font-size: 30pt; margin: 14px 0 6px; }
+  .cover .sub { font-size: 13pt; color: #475569; margin-bottom: 40px; }
+  .cover .meta { display: inline-block; text-align: left; border-left: 3px solid #2563eb;
+    padding-left: 16px; margin-top: 20px; font-size: 10pt; color: #334155; }
+  .cover .meta div { margin: 3px 0; }
+  figure { margin: 12px 0 16px; page-break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; border: 1px solid #e2e8f0; border-radius: 6px; }
+  figcaption { font-size: 8.5pt; color: #64748b; margin-top: 5px; }
+  .note {
+    background: #eff6ff; border-left: 3px solid #2563eb; padding: 9px 12px;
+    font-size: 9.5pt; margin: 10px 0 14px; border-radius: 0 5px 5px 0;
+  }
+  ul, ol { padding-left: 20px; }
+  .page-break { page-break-before: always; }
+  .toc li { margin: 3px 0; }
+  .small { font-size: 9pt; color: #64748b; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="kicker">CSE 331s / 339s &nbsp;·&nbsp; Advanced Computer Programming &nbsp;·&nbsp; Fall 2026</div>
+  <h1>Sports Club<br>Management System</h1>
+  <div class="sub">Members, coaches, sports activities, schedules and payments</div>
+  <div class="meta">
+    <div><strong>Project type:</strong> Object-Oriented application with a graphical interface</div>
+    <div><strong>Technology:</strong> Java 21 &nbsp;·&nbsp; JavaFX 21.0.4</div>
+    <div><strong>Application idea:</strong> Sports Club Management System</div>
+    <div><strong>Student:</strong> ____________________________</div>
+    <div><strong>ID:</strong> ____________________________</div>
+    <div><strong>Instructor:</strong> ____________________________</div>
+    <div><strong>Delivered:</strong> Week 14 (20 - 26 December 2026)</div>
+  </div>
+</section>
+
+<h2 style="margin-top:0">Contents</h2>
+<ol class="toc">
+  <li>Introduction and problem statement</li>
+  <li>Requirements</li>
+  <li>System design</li>
+  <li>Object-oriented concepts in the implementation</li>
+  <li>Exception handling</li>
+  <li>Class design guidelines (Chapter 13)</li>
+  <li>User interface</li>
+  <li>Testing and verification</li>
+  <li>Limitations and future work</li>
+  <li>Conclusion</li>
+</ol>
+
+<h2>1. Introduction and problem statement</h2>
+<p>
+A sports club that runs several activities has to answer four questions every day: who are our
+members and coaches, which activities do we offer and when do they take place, who is subscribed
+to what, and who has paid. On paper these questions are answered in four different notebooks,
+and the notebooks stop agreeing with each other as soon as one payment is written twice or one
+member leaves without cancelling a subscription.
+</p>
+<p>
+This project replaces the notebooks with one desktop application. The system keeps the members,
+the coaching staff, the sports activities, the weekly timetable, the subscriptions and the
+payments in one consistent model, and it refuses any action that would break a rule of the club
+(a full activity cannot take one more member, two sessions cannot share a room at the same time,
+a member cannot pay more than the amount owed).
+</p>
+<p>
+The project was written to satisfy the statement of <em>CSE 331s/339s Advanced Computer
+Programming</em>: it follows the object-oriented paradigm, uses inheritance and polymorphism with
+an abstract superclass, provides at least one interface, sorts the "bold object" (the sports
+activities) with a generic sort method, handles exceptions properly and provides a graphical
+user interface in JavaFX.
+</p>
+
+<h2>2. Requirements</h2>
+<h3>2.1 Requirements taken from the project statement</h3>
+<table>
+  <tr><th style="width:8%">ID</th><th style="width:60%">Requirement</th><th>Implementation</th></tr>
+  <tr><td>R2</td><td>Follow the object-oriented programming paradigm</td><td>Every package is a set of classes with private state and public behaviour</td></tr>
+  <tr><td>R3</td><td>Follow the class design guidelines of Chapter 13</td><td><code>docs/design.md</code> §5, section 6 of this report</td></tr>
+  <tr><td>R4</td><td>Inheritance with concrete or abstract superclasses</td><td><code>Person</code> → <code>Member</code>/<code>Coach</code>; <code>SportsActivity</code> → three subclasses</td></tr>
+  <tr><td>R5</td><td>Polymorphism</td><td><code>calculateMonthlyFee()</code>, <code>getCategory()</code>, <code>getRole()</code>, <code>reportLine()</code></td></tr>
+  <tr><td>R6</td><td>At least one interface</td><td><code>Payable</code>, <code>Reportable</code>, <code>Comparable</code></td></tr>
+  <tr><td>R7</td><td>Sports activities sorted with the generic sort method</td><td><code>ActivitySorter.sort(...)</code> → <code>Collections.sort</code></td></tr>
+  <tr><td>R8</td><td>Exception handling</td><td><code>ClubException</code> hierarchy, validation and handling in three layers</td></tr>
+  <tr><td>R9</td><td>User interface</td><td>JavaFX desktop application, nine windows</td></tr>
+</table>
+
+<h3>2.2 Functional requirements of the club</h3>
+<table>
+  <tr><th style="width:8%">ID</th><th style="width:45%">Requirement</th><th>Screen / class</th></tr>
+  <tr><td>F1</td><td>Register, edit and delete members</td><td>Members screen, <code>ClubManager.addMember</code></td></tr>
+  <tr><td>F2</td><td>Register, edit and delete coaches</td><td>Coaches screen, <code>ClubManager.addCoach</code></td></tr>
+  <tr><td>F3</td><td>Define activities of different kinds with capacity and price</td><td>Activities screen, <code>SportsActivity</code> hierarchy</td></tr>
+  <tr><td>F4</td><td>Build the weekly schedule, refusing room conflicts</td><td>Schedules screen, <code>Schedule.conflictsWith</code></td></tr>
+  <tr><td>F5</td><td>Enrol a member in an activity within its capacity</td><td>Subscriptions screen, <code>ClubManager.enroll</code></td></tr>
+  <tr><td>F6</td><td>Collect payments and keep a receipt for each</td><td>Payments screen, <code>Enrollment.recordPayment</code></td></tr>
+  <tr><td>F7</td><td>Show the club situation at a glance</td><td>Dashboard, bar chart and indicators</td></tr>
+  <tr><td>F8</td><td>Produce a consolidated report</td><td>Reports screen, <code>ClubManager.buildTextReport</code></td></tr>
+</table>
+
+<h3>2.3 Non-functional requirements</h3>
+<ul>
+  <li>Runs on <strong>Java 21</strong> with <strong>JavaFX</strong>; no installation beyond the JDK.</li>
+  <li>The data survives a restart (persisted in <code>data/club.dat</code>).</li>
+  <li>No input may crash the application: every invalid action produces a readable message.</li>
+  <li>Single user, single machine - no database server is required.</li>
+</ul>
+
+<div class="page-break"></div>
+<h2>3. System design</h2>
+<h3>3.1 Layered architecture</h3>
+<p>
+The application is split into four layers. A layer only talks to the layer below it, which keeps
+the JavaFX code free of business rules and the business rules free of JavaFX.
+</p>
+<figure>
+  <img src="uml/architecture.png" alt="Layered architecture">
+  <figcaption>Figure 1 - Layered architecture: presentation, service, model and storage.</figcaption>
+</figure>
+
+<h3>3.2 Domain class diagram</h3>
+<p>
+The domain contains two class hierarchies. <code>Person</code> is the abstract superclass of the
+people the club deals with; <code>SportsActivity</code> is the abstract superclass of the three
+kinds of sport, and it is the class the statement calls the "bold object".
+<code>Enrollment</code> is the subscription that implements <code>Payable</code>: it is what the
+club invoices.
+</p>
+<figure>
+  <img src="uml/class-diagram.png" alt="Domain class diagram">
+  <figcaption>Figure 2 - Domain class diagram (UML).</figcaption>
+</figure>
+
+<h3>3.3 Service and exception layers</h3>
+<figure>
+  <img src="uml/service-class-diagram.png" alt="Service class diagram">
+  <figcaption>Figure 3 - Service classes and the exception hierarchy.</figcaption>
+</figure>
+
+<h3>3.4 Use cases</h3>
+<figure>
+  <img src="uml/use-case-diagram.png" alt="Use case diagram" style="max-width:70%">
+  <figcaption>Figure 4 - Use case diagram. The administrator inherits every use case of the staff.</figcaption>
+</figure>
+
+<h3>3.5 Entity relationship diagram</h3>
+<figure>
+  <img src="uml/er-diagram.png" alt="ER diagram">
+  <figcaption>Figure 5 - Persistent entities. The three sport kinds share one table with a discriminator.</figcaption>
+</figure>
+
+<h3>3.6 Collecting a payment - sequence</h3>
+<figure>
+  <img src="uml/sequence-payment.png" alt="Payment sequence" style="max-width:85%">
+  <figcaption>Figure 6 - Sequence of a payment, including the two refusal paths.</figcaption>
+</figure>
+
+<h3>3.7 Class responsibilities</h3>
+<table>
+  <tr><th style="width:26%">Class</th><th>Responsibility</th></tr>
+  <tr><td><code>Person</code> (abstract)</td><td>Identity and contact data shared by members and coaches</td></tr>
+  <tr><td><code>Member</code>, <code>Coach</code></td><td>Role specific data: join date and status / specialization and salary</td></tr>
+  <tr><td><code>SportsActivity</code> (abstract)</td><td>Common activity data, ordering and report line</td></tr>
+  <tr><td><code>TeamSport</code>, <code>IndividualSport</code>, <code>FitnessClass</code></td><td>The pricing rule and category of one kind of sport</td></tr>
+  <tr><td><code>Schedule</code></td><td>A weekly slot and the conflict test against another slot</td></tr>
+  <tr><td><code>Enrollment</code></td><td>A subscription, its balance and the rule that guards payments</td></tr>
+  <tr><td><code>Payment</code></td><td>An immutable receipt</td></tr>
+  <tr><td><code>ClubManager</code></td><td>Owns every collection, generates identifiers, enforces every rule</td></tr>
+  <tr><td><code>ActivitySorter</code></td><td>The generic sort method required by the statement</td></tr>
+  <tr><td><code>PersistenceService</code></td><td>Saves and loads the whole model</td></tr>
+</table>
+
+<div class="page-break"></div>
+<h2>4. Object-oriented concepts in the implementation</h2>
+
+<h3>4.1 Inheritance</h3>
+<p>
+Two abstract superclasses carry the state that every subclass needs, so no subclass repeats it.
+The constructor of the superclass is <code>protected</code>, which is exactly the visibility the
+course recommends: only subclasses may extend the hierarchy.
+</p>
+<pre><code>public abstract class Person implements Serializable, Reportable {
+    private final String id;
+    private String fullName;
+    private String email;
+    private String phone;
+
+    protected Person(String id, String fullName, String email, String phone) { ... }
+
+    public abstract String getRole();          // every subclass answers for itself
+
+    @Override
+    public String reportLine() {
+        return String.format("%-8s %-24s %-30s %-14s", id, fullName, email, phone);
+    }
+}</code></pre>
+
+<h3>4.2 Polymorphism and dynamic binding</h3>
+<p>
+The activity list is handled through the superclass only. The same call produces a different
+price for each concrete class, with no <code>if</code> and no <code>instanceof</code>:
+</p>
+<pre><code>for (SportsActivity activity : club.getActivitiesSortedByName()) {
+    // the JVM dispatches to TeamSport / IndividualSport / FitnessClass
+    double price = activity.calculateMonthlyFee();
+    String kind  = activity.getCategory();
+    log(activity.describe() + " -> " + price);
+}</code></pre>
+<table>
+  <tr><th>Subclass</th><th><code>calculateMonthlyFee()</code></th><th><code>getCategory()</code></th></tr>
+  <tr><td><code>TeamSport</code></td><td>base fee</td><td>Team</td></tr>
+  <tr><td><code>IndividualSport</code></td><td>base fee × 1.5</td><td>Individual</td></tr>
+  <tr><td><code>FitnessClass</code></td><td>base fee × 1.2</td><td>Fitness</td></tr>
+</table>
+
+<h3>4.3 Interfaces</h3>
+<p>
+Two interfaces express two capabilities. <code>Payable</code> is implemented by
+<code>Enrollment</code>: anything the club can invoice. <code>Reportable</code> is implemented by
+five classes, which makes the report screen a single loop over a mixed collection.
+</p>
+<pre><code>public interface Payable {
+    double getTotalDue();
+    double getBalance();
+    boolean isFullyPaid();
+    void recordPayment(double amount) throws PaymentException;
+}
+
+List&lt;Reportable&gt; all = new ArrayList&lt;&gt;();
+all.addAll(club.getMembers());
+all.addAll(club.getCoaches());
+all.addAll(club.getActivities());
+all.forEach(item -&gt; out.println(item.reportLine()));   // no cast, no instanceof</code></pre>
+
+<h3>4.4 The generic sort of the bold object</h3>
+<p>
+The statement requires the sports activities to be sorted with a <em>generic</em> sort method.
+<code>SportsActivity</code> implements <code>Comparable</code>, and the sorting itself lives in
+one generic method bounded by the comparable type, so the same code sorts any future comparable
+entity:
+</p>
+<pre><code>public static &lt;T extends Comparable&lt;? super T&gt;&gt; List&lt;T&gt; sort(List&lt;T&gt; items) {
+    List&lt;T&gt; copy = new ArrayList&lt;(items);
+    Collections.sort(copy);          // the generic sort method
+    return copy;                     // the source list is never modified
+}
+
+// in SportsActivity
+@Override
+public int compareTo(SportsActivity other) {
+    int byName = name.compareToIgnoreCase(other.name);
+    return byName != 0 ? byName : activityId.compareTo(other.activityId);
+}</code></pre>
+<p>
+The Activities screen offers four orderings: the natural order, the monthly fee, the capacity and
+the coach name. The last three are supplied as <code>Comparator</code> objects and go through the
+second generic overload, so the sorting rule can be changed without touching the model.
+</p>
+
+<h3>4.5 Encapsulation and immutability</h3>
+<p>
+No field is public. The balance of a subscription can only change through
+<code>recordPayment</code>, which rejects a non-positive amount, an amount larger than the
+balance and a payment on an already settled subscription. <code>Payment</code> is immutable: all
+of its fields are <code>final</code> and the member name is copied into the receipt, so a receipt
+cannot be rewritten after the fact.
+</p>
+
+<div class="page-break"></div>
+<h2>5. Exception handling</h2>
+<p>
+The application never prints a stack trace to the user and never crashes on bad input. Failures
+are represented by a checked hierarchy with one common root:
+</p>
+<table>
+  <tr><th style="width:30%">Exception</th><th>Raised when</th></tr>
+  <tr><td><code>ClubException</code></td><td>Common checked root</td></tr>
+  <tr><td><code>ValidationException</code></td><td>A field is empty, malformed or out of range; carries the field name</td></tr>
+  <tr><td><code>DuplicateEntityException</code></td><td>A member or coach e-mail is already registered</td></tr>
+  <tr><td><code>EntityNotFoundException</code></td><td>A lookup by identifier finds nothing</td></tr>
+  <tr><td><code>CapacityExceededException</code></td><td>An activity is full</td></tr>
+  <tr><td><code>ScheduleConflictException</code></td><td>Two slots overlap in the same room</td></tr>
+  <tr><td><code>PaymentException</code></td><td>Zero or negative amount, over-payment, already settled</td></tr>
+  <tr><td><code>AuthenticationException</code></td><td>Unknown user or wrong password</td></tr>
+  <tr><td><code>PersistenceException</code></td><td>The data file cannot be read or written</td></tr>
+</table>
+<p>Three layers cooperate:</p>
+<ol>
+  <li><strong>Validation</strong> - <code>Validators</code> checks a single value and throws
+      <code>ValidationException</code> naming the field.</li>
+  <li><strong>Business rules</strong> - <code>ClubManager</code> throws the precise exception:
+      capacity, conflict, duplicate, balance.</li>
+  <li><strong>Presentation</strong> - each action is wrapped once; the alert shows the message and
+      the dialog stays open so the user can correct the value.</li>
+</ol>
+<pre><code>Button ok = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
+ok.addEventFilter(ActionEvent.ACTION, event -&gt; {
+    try {
+        club.recordPayment(enrollment.getEnrollmentId(), amount, method, note);
+        persist();
+        refresh();
+    } catch (ClubException ex) {
+        UiKit.handle(window, ex);     // one readable alert
+        event.consume();              // the dialog stays open
+    }
+});</code></pre>
+<p>
+Because the operations are checked, the compiler refuses a call that ignores the failure: the
+treatment of errors is part of the design, not an afterthought.
+</p>
+
+<h2>6. Class design guidelines (Chapter 13)</h2>
+<table>
+  <tr><th style="width:24%">Guideline</th><th>Where it is applied</th></tr>
+  <tr><td>Cohesion</td><td><code>Schedule</code> knows slots and conflicts only; <code>Payment</code> holds a receipt only; <code>Validators</code> validates only</td></tr>
+  <tr><td>Consistency</td><td>Getters <code>getX()</code>, booleans <code>isX()</code>, lists returned by <code>List.copyOf</code>; the same naming in every class</td></tr>
+  <tr><td>Encapsulation</td><td>All fields private; the balance changes only through a guarded method</td></tr>
+  <tr><td>Clarity</td><td>Names describe the action: <code>countActiveEnrollments</code>, <code>conflictsWith</code>, <code>buildTextReport</code></td></tr>
+  <tr><td>Instance vs static</td><td>Static: pure helpers with no state (<code>ActivitySorter</code>, <code>Validators</code>, <code>AuthService.hash</code>). Instance: everything that owns club data</td></tr>
+  <tr><td>Constructors</td><td>A class that needs coherent state has no no-arg constructor, and its Javadoc says why</td></tr>
+</table>
+
+<div class="page-break"></div>
+<h2>7. User interface</h2>
+<p>
+The interface is a JavaFX desktop application with a fixed navigation sidebar and a workspace
+that changes with the selected screen. Colours and spacing live in one stylesheet
+(<code>app.css</code>), so the look can be changed without editing a single Java class.
+</p>
+<figure>
+  <img src="screenshots/dashboard.png" alt="Dashboard">
+  <figcaption>Figure 7 - Dashboard: indicators, subscriptions per activity and latest receipts.</figcaption>
+</figure>
+<figure>
+  <img src="screenshots/activities.png" alt="Activities">
+  <figcaption>Figure 8 - Activities: the sort control drives the generic sort.</figcaption>
+</figure>
+<figure>
+  <img src="screenshots/enrollments.png" alt="Subscriptions">
+  <figcaption>Figure 9 - Subscriptions with due, paid and balance per member.</figcaption>
+</figure>
+<figure>
+  <img src="screenshots/reports.png" alt="Reports">
+  <figcaption>Figure 10 - Consolidated report, exportable to a text file.</figcaption>
+</figure>
+
+<h2>8. Testing and verification</h2>
+<p>
+The project ships a dependency-free console test suite, <code>ClubSelfTest</code>, run by
+<code>test.bat</code>. It exercises the business layer without a window, which is possible
+precisely because the JavaFX code and the rules are separated.
+</p>
+<table>
+  <tr><th style="width:38%">Area</th><th>Checks</th></tr>
+  <tr><td>Generic sort</td><td>Natural order matches <code>List.sort(null)</code>; comparator order is ascending; the source list is untouched</td></tr>
+  <tr><td>Polymorphism</td><td>Team = base, Individual = base × 1.5, Fitness = base × 1.2; category comes from the subclass</td></tr>
+  <tr><td>Interfaces</td><td>Members, coaches and activities all answer <code>reportLine()</code></td></tr>
+  <tr><td>Rules</td><td>Duplicate e-mail, full activity, overlapping slot, back-to-back slot, delete protection</td></tr>
+  <tr><td>Payments</td><td>Partial payment, over-payment refused, negative refused, settlement, one receipt per payment</td></tr>
+  <tr><td>Validation and login</td><td>Invalid e-mail, non-numeric amount, correct and wrong credentials</td></tr>
+  <tr><td>Persistence</td><td>Members, payments and calculated fees survive a save/load cycle</td></tr>
+</table>
+<p><strong>Result:</strong> 27 checks, 0 failures (<code>Passed: 27   Failed: 0</code>).</p>
+<p>
+A second harness, <code>UiSnapshotTest</code>, renders every screen to
+<code>docs/screenshots/</code>, so the layout of all nine windows can be reviewed without
+starting the application by hand. The figures in section 7 come from that harness.
+</p>
+
+<h2>9. Limitations and future work</h2>
+<ul>
+  <li><strong>Storage.</strong> The model is serialized to one file. A production version would
+      replace <code>PersistenceService</code> with JDBC; no other class changes.</li>
+  <li><strong>Security.</strong> Passwords are SHA-256 without a salt; bcrypt or Argon2 with a
+      salt per user is the correct choice.</li>
+  <li><strong>Payments.</strong> The application records payments; it does not charge a card.</li>
+  <li><strong>Extensions</strong> prepared by the design: a new sport kind is one subclass, a
+      coach contract that can be invoiced is one <code>Payable</code> implementation, an
+      attendance register is one entity plus one screen, family discounts are one rule inside
+      <code>recordPayment</code>.</li>
+</ul>
+
+<h2>10. Conclusion</h2>
+<p>
+The delivered application manages the members, the coaching staff, the sports activities, the
+weekly schedule, the subscriptions and the payments of a sports club, and it refuses every action
+that would break a rule of the club. It satisfies the requirements of the project statement
+explicitly: two abstract superclasses with three concrete subclasses, polymorphism that changes
+the price of an activity without a conditional, two interfaces, a generic sort method used for
+the bold object, a checked exception hierarchy handled in three layers, and a complete JavaFX
+interface. The design is documented class by class, every decision has a written reason, and the
+business layer is covered by an automated test suite that passes without a single failure.
+</p>
+
+<p class="small" style="margin-top:24px">
+Sources: the project statement (<code>ref/Project.pdf</code>) and the course lectures on classes,
+inheritance, polymorphism, abstract classes, interfaces, <code>Comparable</code>, class design
+guidelines and exception handling.
+</p>
+
+</body>
+</html>

@@ -1,0 +1,51 @@
+@startuml architecture
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam componentStyle rectangle
+
+title Layered Architecture
+
+package "Presentation (JavaFX)" {
+  [LoginView]
+  [MainView]
+  [DashboardView]
+  [MembersView]
+  [CoachesView]
+  [ActivitiesView]
+  [SchedulesView]
+  [EnrollmentsView]
+  [PaymentsView]
+  [ReportsView]
+  [UiKit / BaseScreen]
+}
+
+package "Service (business rules)" {
+  [ClubManager]
+  [AuthService]
+  [ActivitySorter]
+  [Validators]
+  [PersistenceService]
+  [SeedData]
+}
+
+package "Model (domain)" {
+  [Person / Member / Coach]
+  [SportsActivity / TeamSport / IndividualSport / FitnessClass]
+  [Schedule / Enrollment / Payment / User]
+  [Payable / Reportable]
+}
+
+package "Exception" {
+  [ClubException hierarchy]
+}
+
+package "Storage" {
+  database "data/club.dat" as file
+}
+
+[Presentation (JavaFX)] --> [Service (business rules)] : calls
+[Service (business rules)] --> [Model (domain)] : reads / writes entities
+[Service (business rules)] --> [Exception] : throws
+[PersistenceService] --> file : serialize
+
+@enduml

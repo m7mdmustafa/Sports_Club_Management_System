@@ -1,0 +1,94 @@
+@startuml er-diagram
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam linetype ortho
+
+title Entity Relationship Diagram (persisted model)
+
+entity "MEMBER" as member {
+  * member_id : String <<PK>>
+  --
+  full_name : String
+  email : String <<U>>
+  phone : String
+  join_date : Date
+  status : Enum
+  notes : String
+}
+
+entity "COACH" as coach {
+  * coach_id : String <<PK>>
+  --
+  full_name : String
+  email : String <<U>>
+  phone : String
+  specialization : String
+  monthly_salary : Double
+  hire_date : Date
+}
+
+entity "ACTIVITY" as activity {
+  * activity_id : String <<PK>>
+  --
+  name : String
+  category : Enum
+  base_monthly_fee : Double
+  capacity : Integer
+  room : String
+  coach_id : String <<FK>>
+  team_size : Integer
+  league : String
+  session_minutes : Integer
+  level : String
+  sessions_per_week : Integer
+  intensity : String
+}
+
+entity "SCHEDULE" as schedule {
+  * schedule_id : String <<PK>>
+  --
+  activity_id : String <<FK>>
+  day_of_week : Enum
+  start_time : Time
+  end_time : Time
+  room : String
+}
+
+entity "ENROLLMENT" as enrollment {
+  * enrollment_id : String <<PK>>
+  --
+  member_id : String <<FK>>
+  activity_id : String <<FK>>
+  start_date : Date
+  status : Enum
+  amount_due : Double
+  amount_paid : Double
+}
+
+entity "PAYMENT" as payment {
+  * payment_id : String <<PK>>
+  --
+  member_id : String <<FK>>
+  enrollment_id : String <<FK>>
+  amount : Double
+  payment_date : Date
+  method : Enum
+  note : String
+}
+
+entity "USER" as user {
+  * username : String <<PK>>
+  --
+  password_hash : String
+  display_name : String
+  role : Enum
+}
+
+coach ||--o{ activity : "leads"
+activity ||--o{ schedule : "is scheduled"
+member ||--o{ enrollment : "holds"
+activity ||--o{ enrollment : "receives"
+member ||--o{ payment : "pays"
+enrollment ||--o{ payment : "settles"
+
+@enduml

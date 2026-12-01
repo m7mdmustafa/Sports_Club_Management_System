@@ -1,0 +1,95 @@
+@startuml service-class-diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+hide empty members
+
+title Service and Exception Layers
+
+package "service" {
+
+  class ClubManager {
+    - members : List<Member>
+    - coaches : List<Coach>
+    - activities : List<SportsActivity>
+    - schedules : List<Schedule>
+    - enrollments : List<Enrollment>
+    - payments : List<Payment>
+    - users : List<User>
+    + addMember(...) : Member
+    + addCoach(...) : Coach
+    + addTeamSport(...) : TeamSport
+    + addIndividualSport(...) : IndividualSport
+    + addFitnessClass(...) : FitnessClass
+    + addSchedule(...) : Schedule
+    + enroll(member, activity) : Enrollment
+    + recordPayment(...) : Payment
+    + getActivitiesSorted(order) : List<SportsActivity>
+    + getActivitiesSortedByName() : List<SportsActivity>
+    + buildTextReport() : String
+  }
+
+  class ActivitySorter <<utility>> {
+    + {static} sort(items : List<T>) : List<T>
+    + {static} sort(items : List<T>, order : Comparator) : List<T>
+    + {static} indexOf(sorted : List<T>, key : T) : int
+  }
+
+  class Validators <<utility>> {
+    + {static} requireText(value, field) : String
+    + {static} requireEmail(value) : String
+    + {static} requirePositive(value, field) : double
+    + {static} requireTimeRange(start, end) : LocalTime
+    + {static} parseAmount(raw) : double
+  }
+
+  class AuthService {
+    - users : List<User>
+    + login(username, password) : User
+    + {static} hash(password) : String
+  }
+
+  class PersistenceService {
+    - dataFile : Path
+    + load() : ClubManager
+    + save(manager : ClubManager) : void
+  }
+
+  class SeedData <<utility>> {
+    + {static} createDemoClub() : ClubManager
+  }
+}
+
+package "exception" {
+
+  class ClubException {
+    <<checked>>
+  }
+
+  class ValidationException
+  class DuplicateEntityException
+  class EntityNotFoundException
+  class CapacityExceededException
+  class ScheduleConflictException
+  class PaymentException
+  class AuthenticationException
+  class PersistenceException
+}
+
+ClubManager ..> ActivitySorter : uses generic sort
+ClubManager ..> Validators : validates input
+ClubManager ..> ClubException
+AuthService ..> AuthenticationException
+PersistenceService ..> PersistenceException
+SeedData ..> ClubManager
+
+ClubException <|-- ValidationException
+ClubException <|-- DuplicateEntityException
+ClubException <|-- EntityNotFoundException
+ClubException <|-- CapacityExceededException
+ClubException <|-- ScheduleConflictException
+ClubException <|-- PaymentException
+ClubException <|-- AuthenticationException
+ClubException <|-- PersistenceException
+
+@enduml

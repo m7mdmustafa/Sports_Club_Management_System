@@ -1,0 +1,28 @@
+# Build output
+out/
+target/
+build/
+*.class
+
+# Runtime data (generated on first launch)
+data/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+nbproject/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log
+
+# Course material and workspace metadata (kept locally, not published)
+ref/
+.mlai/

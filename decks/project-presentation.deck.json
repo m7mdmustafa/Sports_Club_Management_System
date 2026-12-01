@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "title": "Sports Club Management System",
+  "theme": {
+    "background": "#fbfaf7",
+    "surface": "#ffffff",
+    "text": "#15151a",
+    "muted": "#5f5f6b",
+    "accent": "#5b3df5",
+    "accent2": "#e8590c",
+    "font": "Inter",
+    "heading": "Bricolage Grotesque",
+    "style": "glow"
+  },
+  "slides": [
+    {
+      "layout": "cover",
+      "kicker": "CSE 331s / 339s  ·  Advanced Computer Programming  ·  Fall 26",
+      "title": "Sports Club Management System",
+      "subtitle": "Members, coaches, sports activities, schedules and payments — Java 21 + JavaFX",
+      "notes": "Good morning. I built a desktop application that runs the back office of a sports club: who the members and coaches are, which sports we offer and when, who is subscribed, and who has paid. Written in Java 21 with a JavaFX interface."
+    },
+    {
+      "layout": "statement",
+      "kicker": "The problem",
+      "title": "Four notebooks that stopped agreeing",
+      "highlight": "stopped agreeing",
+      "body": "Members in one book, coaches in another, the timetable on a whiteboard, the money in a third. One payment written twice and the club no longer knows what it is owed.",
+      "notes": "This is the real problem of a small club: the same fact lives in several places. The application keeps one model, and refuses any action that would make two records disagree."
+    },
+    {
+      "layout": "bullets",
+      "title": "One application answers four questions",
+      "bullets": [
+        "Who are our members and coaches, and are they still active?",
+        "Which sports do we offer, at what price, in which room?",
+        "Who is subscribed to what, and is the activity full?",
+        "Who has paid, who still owes, and how much?"
+      ],
+      "notes": "These four questions drive the whole design. Each one has its own screen, but they all read the same model, so an answer on one screen is always consistent with the others."
+    },
+    {
+      "layout": "diagram",
+      "title": "Rules live far away from the buttons",
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          { "id": "ui", "label": "JavaFX views", "body": "9 windows, one stylesheet", "icon": "monitor" },
+          { "id": "svc", "label": "ClubManager", "body": "ids, capacity, balances", "icon": "settings" },
+          { "id": "model", "label": "Domain model", "body": "Person, SportsActivity, Enrollment", "icon": "layers" },
+          { "id": "store", "label": "PersistenceService", "body": "data/club.dat", "icon": "database" }
+        ],
+        "edges": [
+          { "from": "ui", "to": "svc" },
+          { "from": "svc", "to": "model" },
+          { "from": "model", "to": "store" }
+        ],
+        "highlight": "svc"
+      },
+      "notes": "Four layers, each talking only to the one below. The upper layer never touches a list of members: it calls ClubManager. That is why I could test every rule from the console, with no window at all."
+    },
+    {
+      "layout": "table",
+      "title": "Every rubric point has a home",
+      "table": {
+        "columns": ["Requirement", "Where it lives"],
+        "rows": [
+          ["Inheritance", "Person → Member, Coach · SportsActivity → 3 subclasses"],
+          ["Polymorphism", "calculateMonthlyFee(), getCategory(), getRole()"],
+          ["Interfaces", "Payable, Reportable, Comparable"],
+          ["Generic sort", "ActivitySorter.sort(...) → Collections.sort"],
+          ["Exceptions", "ClubException + 8 checked subclasses"],
+          ["UI", "JavaFX 21, nine screens"]
+        ],
+        "highlight": 3
+      },
+      "notes": "This is the checklist from the statement, mapped to the code. I will walk through the three hardest rows: polymorphism, the generic sort and exceptions."
+    },
+    {
+      "layout": "diagram",
+      "title": "Two hierarchies carry every shared field",
+      "diagram": {
+        "kind": "tree",
+        "nodes": [
+          { "id": "person", "label": "Person", "body": "abstract", "icon": "users" },
+          { "id": "member", "label": "Member", "body": "status, join date" },
+          { "id": "coach", "label": "Coach", "body": "specialization, salary" },
+          { "id": "sport", "label": "SportsActivity", "body": "abstract, Comparable", "icon": "activity" },
+          { "id": "team", "label": "TeamSport", "body": "price = base" },
+          { "id": "single", "label": "IndividualSport", "body": "price = base × 1.5" },
+          { "id": "fit", "label": "FitnessClass", "body": "price = base × 1.2" }
+        ],
+        "edges": [
+          { "from": "person", "to": "member" },
+          { "from": "person", "to": "coach" },
+          { "from": "sport", "to": "team" },
+          { "from": "sport", "to": "single" },
+          { "from": "sport", "to": "fit" }
+        ],
+        "highlight": "sport"
+      },
+      "notes": "Person shares identity and contact data. SportsActivity shares the name, the base fee, the capacity, the room and the coach. Neither subclass repeats a field, and the protected constructor means only subclasses can extend these."
+    },
+    {
+      "layout": "statement",
+      "kicker": "Polymorphism",
+      "title": "One call, three different prices",
+      "highlight": "three different prices",
+      "body": "The table asks each activity for calculateMonthlyFee(). TeamSport returns the base, IndividualSport ×1.5, FitnessClass ×1.2 — no if, no instanceof, no switch.",
+      "notes": "This is the line I want you to remember: the same method call, three behaviours, decided at run time. Adding a fourth kind of sport is one new subclass and nothing else changes."
+    },
+    {
+      "layout": "stats",
+      "title": "What is actually delivered",
+      "stats": [
+        { "value": "9", "label": "screens, all wired to real data" },
+        { "value": "27", "label": "automated checks, 0 failures" },
+        { "value": "3", "label": "concrete sport subclasses" },
+        { "value": "2", "label": "interfaces plus Comparable" }
+      ],
+      "notes": "The test suite runs without JavaFX: 27 checks covering the sort, the prices, the capacities, the payment rules, the conflicts, the login and the save/load cycle. All green."
+    },
+    {
+      "layout": "features",
+      "title": "Errors are part of the design",
+      "items": [
+        { "icon": "shield-check", "title": "Checked, not silent", "body": "ClubException and eight subclasses; the compiler forces every caller to deal with failure." },
+        { "icon": "layers", "title": "Validated where it is known", "body": "Validators names the field, ClubManager raises the business rule." },
+        { "icon": "message", "title": "Handled where it is shown", "body": "One alert per action; the dialog stays open so the value can be corrected." }
+      ],
+      "notes": "Refused payments, full activities, overlapping slots, duplicate e-mails: each has its own exception, so the message on screen is specific rather than 'an error occurred'."
+    },
+    {
+      "layout": "gallery",
+      "title": "The application, running",
+      "items": [
+        { "title": "Dashboard — the club at a glance", "image": "docs/screenshots/dashboard.png" },
+        { "title": "Activities — the generic sort", "image": "docs/screenshots/activities.png" },
+        { "title": "Subscriptions — due, paid, balance", "image": "docs/screenshots/enrollments.png" },
+        { "title": "Reports — one consolidated view", "image": "docs/screenshots/reports.png" }
+      ],
+      "notes": "These are real screenshots, rendered by the application itself. The activities table is re-sorted live by the sort control at the top: that control is the generic sort method the statement asks for."
+    },
+    {
+      "layout": "steps",
+      "title": "Five minutes of demonstration",
+      "items": [
+        { "title": "Sign in", "body": "admin / admin123 — administrator role" },
+        { "title": "Read the dashboard", "body": "members, coaches, revenue, outstanding" },
+        { "title": "Switch the sort", "body": "name → monthly fee on the activities table" },
+        { "title": "Break a rule", "body": "over-pay a subscription, watch the alert" }
+      ],
+      "notes": "I will close on the fourth step: deliberately breaking a rule is the fastest way to show that the validation is real and not cosmetic."
+    },
+    {
+      "layout": "closing",
+      "title": "Thank you",
+      "subtitle": "Questions — code, class diagram and report are in the repository",
+      "notes": "Ready for questions: design choices, why two interfaces, why a generic sort method, what changes to add a new sport kind, or how to move from the file store to a database."
+    }
+  ]
+}
